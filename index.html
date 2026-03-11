@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canadian Citizenship Mock Test</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f4f7fb;margin:0;padding:0;color:#1f2937}
+    .wrap{max-width:900px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:18px;margin:12px 0}
+    h1{font-size:28px;margin:0 0 8px}
+    h2{font-size:22px;margin:0 0 10px}
+    .btn{display:inline-block;background:#0f766e;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-weight:bold;margin:6px 6px 6px 0;cursor:pointer}
+    .btn2{background:#334155}
+    .btn3{background:#e5e7eb;color:#111827}
+    .opt{display:block;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+    .good{background:#ecfdf5;border-color:#86efac;color:#166534}
+    .bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+    .muted{color:#6b7280}
+    .hidden{display:none}
+    .jump button{width:40px;height:40px;margin:3px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:bold}
+    .jump .done{background:#dbeafe}
+    .jump .cur{background:#ccfbf1}
+    @media (max-width:640px){
+      h1{font-size:24px}
+      h2{font-size:20px}
+      .btn{width:100%;margin:6px 0}
+      .jump button{width:36px;height:36px}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="home" class="card">
+    <h1>Canadian Citizenship Practice & Mock Test</h1>
+    <p class="muted">Single-file HTML5 quiz. Works offline after download. Best opened in Chrome, Safari, Edge, or Firefox.</p>
+    <p><b>Total questions:</b> <span id="totalCount"></span></p>
+    <button class="btn" onclick="startMode('practice')">Practice Mode</button>
+    <button class="btn btn2" onclick="startMode('mock')">Mock Test Mode</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="card">
+      <div><b id="modeLabel"></b> | <span id="progress"></span> | <span id="liveScore"></span></div>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div class="card">
+      <div class="muted" id="meta"></div>
+      <h2 id="qtext"></h2>
+      <div id="opts"></div>
+      <div id="fb" class="hidden"></div>
+      <div style="margin-top:14px">
+        <button class="btn btn3" id="prevBtn" onclick="prevQ()">Previous</button>
+        <button class="btn" id="saveBtn" onclick="saveOrCheck()">Check Answer</button>
+        <button class="btn btn3" onclick="nextQ()">Next</button>
+        <button class="btn btn2 hidden" id="submitBtn" onclick="submitTest()">Submit Test</button>
+        <button class="btn btn3" onclick="goHome()">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results" class="card hidden">
+    <h2>Results</h2>
+    <div id="finalScore" style="font-size:34px;font-weight:bold"></div>
+    <p id="finalText"></p>
+    <div id="review"></div>
+    <button class="btn" onclick="startMode(lastMode)">Retry</button>
+    <button class="btn btn3" onclick="goHome()">Home</button>
+  </div>
+</div>
+
+<script>
+var BANK = [
+  {"q":"How can a federal election be called?","o":["When the Sovereign decides","When voter turnout is low","When the party in power loses the confidence of the House of Commons","When the Senate requests it"],"a":2},
+  {"q":"Which bodies are elected by Canadian citizens?","o":["The RCMP","The Senate","The House of Commons and other legislatures","None of the above"],"a":2},
+  {"q":"Which institution settles disputes between individuals?","o":["The executive branch","Cabinet ministers","The courts","The RCMP"],"a":2},
+  {"q":"Why did settlers move to the Yukon in the 1890s?","o":["To fish","To look for gold","To farm grain","To drill oil"],"a":1},
+  {"q":"Who helped defend Canada in the War of 1812?","o":["Brock, Tecumseh, and de Salaberry","Macdonald, Cartier, and Champlain","Wolfe, Montcalm, and Frontenac","None of the above"],"a":0},
+  {"q":"Where was the first elected assembly in Canada held?","o":["Toronto","Quebec City","Halifax","Montreal"],"a":2},
+  {"q":"Which area is a federal responsibility?","o":["Highways","Recycling","Foreign policy","Firefighting"],"a":2},
+  {"q":"Which of the following were Canadian inventors?","o":["Bell, Edison, and Tesla","Bombardier, Fleming, and Hopps","Jobs, Gates, and Musk","None"],"a":1},
+  {"q":"In Canada, rights come with:","o":["Punishments","Authorities","Responsibilities","Privileges"],"a":2},
+  {"q":"What is Canada’s national motto?","o":["Discover Canada","We stand on guard for thee","A mari usque ad mare","From coast to coast"],"a":2},
+  {"q":"Which courts make up Canada’s judicial system?","o":["Senate and police courts","Supreme Court of Canada, Federal Court, and Provincial Courts","Municipal courts only","Parliament"],"a":1},
+  {"q":"What is required to vote in a federal election?","o":["Owning a home","Having a driver’s licence","Having your name on the voter’s list","A bank account"],"a":2},
+  {"q":"Which oceans border Canada?","o":["Atlantic, Pacific, and Arctic","Atlantic, Pacific, and Indian","Pacific, Arctic, and Antarctic","Atlantic only"],"a":0},
+  {"q":"Which countries gave Canada its red and white colours?","o":["France and England","USA and Britain","France and Spain","England and Scotland"],"a":0},
+  {"q":"Which right is a privilege of Canadian citizenship?","o":["The right to vote","The right to a lawyer","Freedom of speech","The right to work"],"a":0},
+  {"q":"Lacrosse is:","o":["Invented in Europe","An ancient Indigenous sport","A modern Olympic sport","From Iceland"],"a":1},
+  {"q":"Which is NOT a responsibility of citizenship?","o":["Voting","Obeying the law","Getting paid when helping others","Serving on a jury"],"a":2},
+  {"q":"Macdonald, Cartier and Taché are known as:","o":["Prime Ministers","Fathers of Confederation","Governors General","Explorers"],"a":1},
+  {"q":"The Peace Tower commemorates:","o":["Confederation","WWII","Victory in the First World War","The Charter"],"a":2},
+  {"q":"What symbolizes Canada–US friendship at Blaine, Washington?","o":["Confederation Bridge","Underground Railroad","Peace Arch","CP Railway"],"a":2},
+  {"q":"Why are English and French Canada’s official languages?","o":["They are the easiest languages to learn","They were the languages of Aboriginal peoples","Canada was formed by French and British settlement","They are the languages of sport"],"a":2},
+  {"q":"The Official Languages Act promotes:","o":["One national language","Equality of French and English","Freedom of speech","Provincial services only"],"a":1},
+  {"q":"The Victoria Cross is awarded for:","o":["Athletic achievement","Invention","Bravery in the presence of the enemy","Citizenship service"],"a":2},
+  {"q":"Most Canadians work in which sector?","o":["Manufacturing","Agriculture","Fishing","Service"],"a":3},
+  {"q":"Banff became Canada’s first national park in 1885.","o":["TRUE","FALSE"],"a":0},
+  {"q":"Canada’s official sports are:","o":["Hockey and soccer","Hockey and lacrosse","Baseball and hockey","Lacrosse and football"],"a":1},
+  {"q":"Mount Logan is Canada’s highest mountain.","o":["TRUE","FALSE"],"a":0},
+  {"q":"Legal aid provides:","o":["Free or low-cost legal services","Free education","Free housing","Free banking"],"a":0},
+  {"q":"At the end of WWII, Canada had the third-largest navy.","o":["TRUE","FALSE"],"a":0},
+  {"q":"Which province produces the most grain?","o":["Quebec","Prince Edward Island","Newfoundland and Labrador","Saskatchewan"],"a":3},
+  {"q":"If you do not receive your voter card, you should:","o":["Call the Prime Minister","Wait","Call your local elections office","Write to a newspaper"],"a":2},
+  {"q":"The rule of law means:","o":["No laws exist","People are guilty by default","The law applies equally to everyone","Only judges follow laws"],"a":2},
+  {"q":"The largest opposition party is called:","o":["Minority party","Second party","Official Opposition","Runner-up"],"a":2},
+  {"q":"Canada won men’s hockey gold at the 2010 Olympics.","o":["TRUE","FALSE"],"a":0},
+  {"q":"Hockey is important to Canada because:","o":["It came from Europe","It was developed in Canada and is Canada’s national winter sport","It is played worldwide","It is the oldest sport"],"a":1},
+  {"q":"The Canadarm, pacemaker, BlackBerry, and snowmobile represent:","o":["Exports","War tools","Canadian inventions","Imports"],"a":2},
+  {"q":"Immigration is a responsibility of which level(s)?","o":["Municipal","Federal and provincial","International","North American"],"a":1},
+  {"q":"Who governs Canada day to day?","o":["The Sovereign","The Governor General","The Prime Minister","The courts"],"a":2},
+  {"q":"The RCMP was originally called:","o":["OPP","FBI","Canadian Rangers","North-West Mounted Police"],"a":3},
+  {"q":"In Canada, who do voters elect to represent them in the federal Parliament?","o":["Senators","Members of the House of Commons","Supreme Court judges","Provincial premiers"],"a":1},
+  {"q":"Port-Royal, founded in 1604, was the first permanent European settlement north of Florida.","o":["TRUE","FALSE"],"a":0}
+];
+
+var mode = "";
+var lastMode = "practice";
+var idx = 0;
+var selected = [];
+var checked = [];
+var score = 0;
+
+document.getElementById("totalCount").innerHTML = BANK.length;
+
+function reset(modeName) {
+  mode = modeName;
+  lastMode = modeName;
+  idx = 0;
+  selected = [];
+  checked = [];
+  score = 0;
+  for (var i = 0; i < BANK.length; i++) {
+    selected.push(null);
+    checked.push(false);
+  }
+}
+
+function startMode(modeName) {
+  reset(modeName);
+  document.getElementById("home").className = "card hidden";
+  document.getElementById("results").className = "card hidden";
+  document.getElementById("quiz").className = "";
+  render();
+}
+
+function goHome() {
+  document.getElementById("home").className = "card";
+  document.getElementById("quiz").className = "hidden";
+  document.getElementById("results").className = "card hidden";
+}
+
+function render() {
+  var q = BANK[idx];
+  document.getElementById("modeLabel").innerHTML = mode === "practice" ? "Practice Mode" : "Mock Test Mode";
+  document.getElementById("progress").innerHTML = "Question " + (idx + 1) + " / " + BANK.length;
+  document.getElementById("liveScore").innerHTML = "Score: " + score;
+  document.getElementById("meta").innerHTML = mode === "practice" ? "Immediate correction mode" : "Exam mode";
+  document.getElementById("qtext").innerHTML = q.q;
+
+  var opts = document.getElementById("opts");
+  opts.innerHTML = "";
+  for (var i = 0; i < q.o.length; i++) {
+    var label = document.createElement("label");
+    label.className = "opt";
+    var radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "opt";
+    radio.value = i;
+    if (selected[idx] === i) radio.checked = true;
+    if (mode === "practice" && checked[idx]) radio.disabled = true;
+    radio.onclick = (function(n) {
+      return function() {
+        selected[idx] = n;
+        renderJump();
+      };
+    })(i);
+    label.appendChild(radio);
+    label.appendChild(document.createTextNode(" " + q.o[i]));
+    opts.appendChild(label);
+  }
+
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("saveBtn").innerHTML = mode === "practice" ? "Check Answer" : "Save Answer";
+
+  var submitBtn = document.getElementById("submitBtn");
+  if (mode === "mock" && idx === BANK.length - 1) {
+    submitBtn.className = "btn btn2";
+  } else {
+    submitBtn.className = "btn btn2 hidden";
+  }
+
+  var fb = document.getElementById("fb");
+  fb.className = "hidden";
+  fb.innerHTML = "";
+
+  if (mode === "practice" && checked[idx]) {
+    var ok = selected[idx] === q.a;
+    fb.className = ok ? "good" : "bad";
+    fb.style.padding = "12px";
+    fb.style.borderRadius = "10px";
+    fb.style.border = "1px solid";
+    fb.innerHTML = ok
+      ? "<b>Correct.</b>"
+      : "<b>Wrong.</b> Correct answer: <b>" + safe(q.o[q.a]) + "</b>";
+  }
+
+  renderJump();
+}
+
+function renderJump() {
+  var el = document.getElementById("jump");
+  el.innerHTML = "";
+  for (var i = 0; i < BANK.length; i++) {
+    var b = document.createElement("button");
+    b.innerHTML = (i + 1);
+    if (selected[i] !== null) b.className = "done";
+    if (i === idx) b.className += (b.className ? " " : "") + "cur";
+    b.onclick = (function(n) {
+      return function() {
+        idx = n;
+        render();
+      };
+    })(i);
+    el.appendChild(b);
+  }
+}
+
+function saveOrCheck() {
+  if (selected[idx] === null) {
+    alert("Pick an option first.");
+    return;
+  }
+
+  if (mode === "practice") {
+    if (!checked[idx]) {
+      checked[idx] = true;
+      if (selected[idx] === BANK[idx].a) score++;
+      render();
+    }
+  } else {
+    checked[idx] = true;
+    alert("Answer saved.");
+  }
+}
+
+function nextQ() {
+  if (idx < BANK.length - 1) {
+    idx++;
+    render();
+  }
+}
+
+function prevQ() {
+  if (idx > 0) {
+    idx--;
+    render();
+  }
+}
+
+function submitTest() {
+  var unanswered = [];
+  for (var i = 0; i < selected.length; i++) {
+    if (selected[i] === null) unanswered.push(i + 1);
+  }
+  if (unanswered.length > 0) {
+    var yes = confirm("Unanswered questions: " + unanswered.join(", ") + ". Submit anyway?");
+    if (!yes) return;
+  }
+
+  score = 0;
+  for (var j = 0; j < BANK.length; j++) {
+    if (selected[j] === BANK[j].a) score++;
+  }
+  showResults();
+}
+
+function showResults() {
+  document.getElementById("quiz").className = "hidden";
+  document.getElementById("results").className = "card";
+
+  var pct = Math.round((score / BANK.length) * 100);
+  document.getElementById("finalScore").innerHTML = score + " / " + BANK.length;
+  document.getElementById("finalText").innerHTML = "Final score: " + pct + "%";
+
+  var review = document.getElementById("review");
+  review.innerHTML = "";
+
+  for (var i = 0; i < BANK.length; i++) {
+    var div = document.createElement("div");
+    var ok = selected[i] === BANK[i].a;
+    div.className = ok ? "card good" : "card bad";
+    div.style.margin = "10px 0";
+    div.innerHTML =
+      "<b>Q" + (i + 1) + ". " + safe(BANK[i].q) + "</b><br>" +
+      "Your answer: <b>" + safe(selected[i] === null ? "No answer selected" : BANK[i].o[selected[i]]) + "</b><br>" +
+      "Correct answer: <b>" + safe(BANK[i].o[BANK[i].a]) + "</b>";
+    review.appendChild(div);
+  }
+}
+
+function safe(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+</script>
+</body>
+</html>
